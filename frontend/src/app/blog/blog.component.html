@@ -1,0 +1,64 @@
+<h1>Posts</h1>
+<div class="center">
+    <label>
+        <input type="checkbox" (click)="filterByLocation()" /> Filter by 📍
+    </label>
+    <input #filter (blur)="filterByText(filter.value)" placeholder="Search posts..." />
+    <button (click)="filterByText(filter.value)">Filter</button>
+</div>
+<ul>
+    <li
+        *ngFor="let post of filteredPosts; let i = index"
+        [class.active]="true"
+        [style.borderTopColor]="colors[i % 15]"
+    >
+        <div class="post-header">
+            <div class="title" [style.borderBottomColor]="colors[i % 15]">
+                {{ post.title }}
+            </div>
+            <div *ngIf="post.mine" class="post-actions">
+                <button *ngIf="post.lat && post.lng" class="icon-btn geo-btn" [title]="post.lat + ', ' + post.lng">
+                    📍
+                </button>
+                <button class="icon-btn edit-btn" (click)="editPost(i, post)" title="Edit">
+                    ✏️
+                </button>
+                <button class="icon-btn delete-btn" (click)="deletePost(i)" title="Delete">
+                    🗑️
+                </button>
+            </div>
+        </div>
+        <div class="extra">{{ post.description }}</div>
+        <div class="extra">{{ post.content }}</div>
+    </li>
+</ul>
+<h2>{{ currentPost >= 0 ? 'Update' : 'Create New' }} Post</h2>
+<form (submit)="createPost()" [formGroup]="form">
+    <div>
+        <input type="text" placeholder="Title" formControlName="title" />
+        <div class="error" *ngIf="title?.touched && title?.hasError('required')">
+            Please input post title...
+        </div>
+        <div class="error" *ngIf="title?.hasError('pattern')">
+            {{ regexError }}
+        </div>
+    </div>
+    <div>
+        <input type="text" placeholder="Description" formControlName="description" />
+        <div class="error" *ngIf="description?.touched && description?.hasError('required')">
+            Please input post description...
+        </div>
+        <div class="error" *ngIf="description?.hasError('pattern')">
+            {{ regexError }}
+        </div>
+    </div>
+    <div>
+        <textarea placeholder="Content" formControlName="content"></textarea>
+        <div class="error" *ngIf="content?.hasError('pattern')">
+            {{ regexError }}
+        </div>
+    </div>
+    <div>
+        <button type="submit">Submit</button>
+    </div>
+</form>
